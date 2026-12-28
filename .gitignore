@@ -1,0 +1,17 @@
+target/
+.idea/
+*.iml
+.gradle/
+.kotlin/
+build/
+*.log
+
+integrations/upstream/
+integrations/base/
+
+/gradle.properties
+*.jfr
+*.db
+*.db-shm
+*.db-wal
+

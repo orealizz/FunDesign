@@ -1,0 +1,31 @@
+
+sounds:
+
+  bell:
+    display: "Звоночек"
+    cost: 1790
+    icon:
+      material: "LIGHTNING_ROD"
+    allowed_triggers:
+      - on_join
+    sound:
+      key: "BLOCK_NOTE_BLOCK_COW_BELL"
+      volume: 1.0
+      pitch: 1.0
+      
+  bell2:
+    display: "Звоночек 2"
+    cost: 2390
+    icon:
+      material: "LIGHTNING_ROD"
+    allowed_triggers:
+      - on_join
+    sound:
+      key: "BLOCK_NOTE_BLOCK_COW_BELL"
+      volume: 1.0
+      pitch: 1.0
+    
+  bell1:
+    display: "Колокольчик"
+    cost: 1790
+    sound: {key: BLOCK_NOTE_BLOCK_BELL, volume: 1.0, pitch: 1.2}

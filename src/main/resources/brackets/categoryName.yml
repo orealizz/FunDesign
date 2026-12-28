@@ -1,0 +1,11 @@
+
+brackets:
+  base:
+    cost: 1790
+    open: "["
+    close: "]"
+    default_for_new_players: true
+  double_angle:
+    cost: 1790
+    open: "«"
+    close: "»"

@@ -1,0 +1,23 @@
+medals:
+  kill_top:
+    name: "Убийца"
+    customModelData: 1
+    descriptions:
+      lore: ["<gray>Достигните цели 10 раз."]
+      target: 10
+  kills:
+    name: "Киллер"
+    customModelData: 2
+    hidden: true
+    descriptions:
+      lore: ["<gray>Накопите 1000 очков прогресса."]
+      target: 1000
+  velikiy:
+    name: "Великий"
+    customModelData: 35
+    descriptions:
+      lore: ["<gray>Уровни медали • 5, 10 и 15 очков"]
+      targets:
+        copper: 5
+        silver: 10
+        gold: 15

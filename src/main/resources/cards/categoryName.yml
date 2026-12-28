@@ -1,0 +1,10 @@
+
+cards:
+  absolute:
+    name: "Абсолют"
+    symbol: "<font:minecraft:profile>1F"
+    hidden: true # Нельзя купить, в меню показывается только если у игрока она есть.
+  skulls:
+    name: "Черепа"
+    symbol: "<font:minecraft:profile>1G"
+    cost: 27900

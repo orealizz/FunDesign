@@ -1,0 +1,26 @@
+default: colorful
+
+themes:
+  colorful:
+    name: "<gradient:#FF0000:#FEFF00:#00FF00:#00FEFF:#0000FF>Красочная"
+    colors:
+      primary: "#FF0000"
+      secondary: "#FFFF00"
+      third: "#FF6600"
+      error: "#FF0000"
+      success: "#00FF00"
+      border: "#FF1A1A"
+      standard: "#FFFFE6"
+      link: "#33FF33"
+  dark:
+    name: "<#D51515>Тёмная"
+    colors:
+      primary: "#D15151"
+      secondary: "#D74444"
+      third: "#D15151"
+      error: "#D51515"
+      success: "#009933"
+      border: "#464646"
+      standard: "#C3C3A9"
+      link: "#CC7A00"
+

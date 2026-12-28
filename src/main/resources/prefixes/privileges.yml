@@ -1,0 +1,11 @@
+
+prefixes:
+  default:
+    hex: "#123456"
+    name: "Игрок"
+  барон:
+    hex: "#5CFFE5"
+    name: "Барон"
+  страж:
+    hex: "#CDFF00"
+    name: "Страж"

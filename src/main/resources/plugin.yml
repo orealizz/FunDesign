@@ -1,0 +1,17 @@
+name: FunDesign
+version: '${version}'
+main: su.funtime.design.FunDesign
+api-version: '26.3'
+depend: [FunLibrary, LuckPerms, PlaceholderAPI]
+softdepend: [TAB, FancyHolograms, WorldGuard]
+commands:
+  fundesign:
+    permission: fundesign.admin
+  tdesign:
+    aliases: [theme, tstyle]
+
+permissions:
+  fundesign.admin:
+    default: op
+  fundesign.theme.others:
+    default: op

@@ -1,0 +1,11 @@
+database:
+  type: sqlite
+  name: fundesign
+  host: 127.0.0.1:20001
+  username: root
+  password: ""
+
+# Оформление нового игрока
+default:
+  brackets: "base"
+  brackets_color: "#ffffe6"

@@ -1,0 +1,22 @@
+
+effects:
+
+  # Партиклы эффекта настраиваются в коде
+  divine_pillar:
+    display: "<#ffa000>Божественный столп"
+    cost: 1790
+    description:
+      - "<gray>Столп золотого света пробивается сверху"
+      - "<gray>при входе на сервер."
+    icon:
+      material: "LIGHTNING_ROD"
+    allowed_triggers:
+      - on_join
+  orbit:
+    display: "<aqua>Орбита"
+    cost: 1800
+  nova:
+    display: "<gold>Вспышка"
+    cost: 1900
+
+

@@ -1,0 +1,8 @@
+
+elytras:
+  slime:
+    name: "Слизь"
+    cost: 19900
+    customModelData: 36
+    equippable: "funtime:slime"
+

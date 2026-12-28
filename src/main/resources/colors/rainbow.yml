@@ -1,0 +1,15 @@
+
+colors:
+  red:
+    cost: 1790
+    hex: "#ff0000"
+    name: "Красный"
+  orange:
+    cost: 1790
+    hex: "#ff6600"
+    name: "Оранжевый"
+  smoke:
+    name: "Дым"
+    hex: "<gradient:#787878:#EAEAEA>"
+    cost: 1790
+
