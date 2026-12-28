@@ -1,21 +1,18 @@
 plugins { kotlin("jvm") version "2.5.20-Beta1" }
 group = "su.funtime"
-version = "1.0.0"
+version = "1.0.1"
 repositories {
     mavenLocal()
     mavenCentral()
     maven("https://repo.papermc.io/repository/maven-public/")
     maven("https://repo.extendedclip.com/releases/")
 }
-val serverDir = providers.gradleProperty("serverDir").orElse("../server").get()
 val projects = providers.gradleProperty("projectsDir").orElse("../").get()
 val libraryJar = providers.gradleProperty("funLibraryJar").orElse("$projects/FunLibrary/target/FunLibrary-1.0-SNAPSHOT.jar").get()
 dependencies {
     compileOnly("io.papermc.paper:paper-api:26.3.build.49-alpha")
     compileOnly("net.luckperms:api:5.4")
     compileOnly("me.clip:placeholderapi:2.12.3")
-    compileOnly(files("$serverDir/versions/26.3/leaf-26.3.jar"))
-    compileOnly(fileTree("$serverDir/libraries") { include("**/netty-*.jar","**/datafixerupper-*.jar","**/fastutil-*.jar","**/authlib-*.jar","**/brigadier-*.jar") })
     compileOnly(files(libraryJar))
     testImplementation(kotlin("test-junit5"))
     testRuntimeOnly("org.junit.platform:junit-platform-launcher:1.12.2")
@@ -66,3 +63,4 @@ if (file("integrations/base/TAB.v6.2.1.jar").isFile) {
         from(layout.buildDirectory.file("themed/messages.yml")) { into("WorldGuard") }
     }
 }
+

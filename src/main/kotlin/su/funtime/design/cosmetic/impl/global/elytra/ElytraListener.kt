@@ -1,89 +1,95 @@
 package su.funtime.design.cosmetic.impl.global.elytra
 
-import io.papermc.paper.datacomponent.DataComponentTypes.*
+import io.papermc.paper.datacomponent.DataComponentTypes.CUSTOM_MODEL_DATA
+import io.papermc.paper.datacomponent.DataComponentTypes.EQUIPPABLE
 import io.papermc.paper.event.entity.EntityEquipmentChangedEvent
-
-import org.bukkit.*
+import org.bukkit.Material
 import org.bukkit.entity.Player
-import org.bukkit.event.*
-import org.bukkit.event.player.PlayerGameModeChangeEvent
+import org.bukkit.event.EventHandler
+import org.bukkit.event.EventPriority
+import org.bukkit.event.Listener
+import org.bukkit.event.inventory.InventoryClickEvent
+import org.bukkit.event.inventory.InventoryDragEvent
+import org.bukkit.event.player.PlayerDropItemEvent
 import org.bukkit.event.player.PlayerRespawnEvent
-
-import org.bukkit.inventory.*
-import org.bukkit.persistence.PersistentDataType.BYTE_ARRAY
+import org.bukkit.inventory.EquipmentSlot
+import org.bukkit.inventory.ItemStack
 import su.funtime.design.FunDesign
+import java.util.UUID
 
 class ElytraListener(private val plugin: FunDesign) : Listener {
-    private val saved = NamespacedKey(plugin,"original_wings")
-    private val applied = NamespacedKey(plugin,"wing_style")
-    val packets = WingPackets()
+    private data class Applied(val item: ItemStack, val original: ItemStack, val style: ElytraDesign)
+    private val active = mutableMapOf<UUID, Applied>()
 
-    private fun restore(item: ItemStack): Boolean {
-        if (item.type != Material.ELYTRA) return false
-        val bytes = item.persistentDataContainer.get(saved,BYTE_ARRAY) ?: return false
-        if (bytes.size > 65536 || !item.persistentDataContainer.has(applied)) return false
-        val old = runCatching { ItemStack.deserializeBytes(bytes) }.getOrNull() ?: return false
-        if (old.type != Material.ELYTRA) return false
-        item.resetData(EQUIPPABLE)
-        item.resetData(CUSTOM_MODEL_DATA)
-        item.copyDataFrom(old) { it == EQUIPPABLE || it == CUSTOM_MODEL_DATA }
-        item.editPersistentDataContainer { it.remove(saved); it.remove(applied) }
-        return true
+    private fun restore(id: UUID) {
+        val saved = active.remove(id) ?: return
+        saved.item.copyDataFrom(saved.original) { it == CUSTOM_MODEL_DATA || it == EQUIPPABLE }
     }
 
-    fun attach(player: Player) {
-        runCatching { packets.attach(player) }.onFailure {
-            plugin.logger.log(java.util.logging.Level.WARNING,"Не удалось подключить отображение элитр для ${player.uniqueId}",it)
+
+
+    fun refresh(player: Player) {
+        val item = player.inventory.chestplate
+        val style = plugin.catalog.items[plugin.cache[player.uniqueId]?.active?.get("elytra")] as? ElytraDesign
+        val old = active[player.uniqueId]
+        if (old != null && old.style === style && old.item == item) return
+        restore(player.uniqueId)
+        if (style == null || item.type != Material.ELYTRA) return
+        val original = item.clone()
+        item.editMeta { meta ->
+            val model = meta.customModelDataComponent
+            val floats = model.floats.toMutableList()
+            if (floats.isEmpty()) floats.add(style.customModel.toFloat()) else floats[0] = style.customModel.toFloat()
+            model.floats = floats
+            meta.setCustomModelDataComponent(model)
+            val equippable = meta.equippable
+            equippable.model = style.model
+            meta.setEquippable(equippable)
         }
-        // Migrate only wings tagged by the previous release, never ordinary items.
-        migrate(player)
+        active[player.uniqueId] = Applied(item, original, style)
     }
 
-    private fun migrate(player: Player) {
-        val chest = player.inventory.chestplate
-        if (restore(chest)) player.inventory.setChestplate(chest)
+    @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
+    fun click(event: InventoryClickEvent) {
+        val player = event.whoClicked as? Player ?: return
+        if (player.uniqueId !in active && event.currentItem?.type != Material.ELYTRA && event.cursor.type != Material.ELYTRA) return
+        restore(player.uniqueId)
+        plugin.next { if (player.isOnline) refresh(player) }
     }
 
-    fun refresh(p: Player) {
-        val style = plugin.catalog.items[plugin.cache[p.uniqueId]?.active?.get("elytra")] as? ElytraDesign
-        if (packets.select(p.entityId,style?.appearance)) resend(p)
+    @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
+    fun drag(event: InventoryDragEvent) {
+        val player = event.whoClicked as? Player ?: return
+        if (player.uniqueId !in active) return
+        restore(player.uniqueId)
+        plugin.next { if (player.isOnline) refresh(player) }
     }
 
-    private fun resend(p: Player) {
-        val wings = p.inventory.chestplate
-        if (wings.type != Material.ELYTRA) return
-        for (viewer in p.trackedBy) viewer.sendEquipmentChange(p,EquipmentSlot.CHEST,wings)
-        packets.syncChest(p)
+    @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
+    fun drop(event: PlayerDropItemEvent) {
+        restore(event.player.uniqueId)
+        plugin.next { if (event.player.isOnline) refresh(event.player) }
     }
 
     @EventHandler(priority = EventPriority.MONITOR)
-    fun equipment(e: EntityEquipmentChangedEvent) {
-        val p = e.entity as? Player ?: return
-        if (EquipmentSlot.CHEST !in e.equipmentChanges) return
-        if (p.inventory.chestplate.type != Material.ELYTRA) return
-        migrate(p)
-        // Shift-click and right-click can be predicted locally without a slot packet.
-        if (plugin.cache[p.uniqueId]?.active?.containsKey("elytra") == true && p.gameMode != GameMode.CREATIVE) {
-            packets.syncChest(p)
+    fun equipment(event: EntityEquipmentChangedEvent) {
+        val player = event.entity as? Player ?: return
+        if (EquipmentSlot.CHEST in event.equipmentChanges) refresh(player)
+    }
+
+    @EventHandler(priority = EventPriority.LOWEST)
+    fun death(event: org.bukkit.event.entity.PlayerDeathEvent) {
+        val saved = active[event.entity.uniqueId] ?: return
+        for (drop in event.drops) {
+            if (drop == saved.item) drop.copyDataFrom(saved.original) { it == CUSTOM_MODEL_DATA || it == EQUIPPABLE }
         }
+        restore(event.entity.uniqueId)
     }
 
-    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
-    fun mode(e: PlayerGameModeChangeEvent) {
-        packets.mode(e.player,e.newGameMode == GameMode.CREATIVE)
-        val p = e.player
-        if (plugin.cache[p.uniqueId]?.active?.containsKey("elytra") == true) {
-            plugin.next { if (p.isOnline) packets.syncChest(p) }
-        }
+    @EventHandler fun respawn(event: PlayerRespawnEvent) {
+        plugin.next { if (event.player.isOnline) refresh(event.player) }
     }
 
-    @EventHandler fun respawn(e: PlayerRespawnEvent) {
-        val p = e.player
-        plugin.next { if (p.isOnline) refresh(p) }
-    }
-
-    fun detach(p: Player, disabling: Boolean = false) {
-        packets.detach(p)
-        if (disabling && plugin.cache[p.uniqueId]?.active?.containsKey("elytra") == true) resend(p)
-    }
+    fun detach(player: Player) = restore(player.uniqueId)
 }
+

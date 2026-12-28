@@ -124,7 +124,6 @@ class FunDesign : JavaPlugin(), Listener {
     }
 
     private fun load(p: Player, joined: Boolean) {
-        wings.attach(p)
         val id = p.uniqueId
         manager.edit(id).thenAccept { state ->
             if (server.getPlayer(id) !== p) return@thenAccept
@@ -144,7 +143,7 @@ class FunDesign : JavaPlugin(), Listener {
     }
     override fun onDisable() {
         running = false
-        if (::catalog.isInitialized) server.onlinePlayers.forEach { wings.detach(it,true) }
+        if (::catalog.isInitialized) server.onlinePlayers.forEach { wings.detach(it) }
         integrations.unbind()
         ThemeTags.provider = null
         FunDesignAPI.install(null)
